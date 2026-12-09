@@ -191,6 +191,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
     public static final String FIELD__ID = "id";
     public static final String FIELD__TITEL = "titel";
     public static final String FIELD__THEMA = "fk_thema";
+    public static final String FIELD__ABSCHLUSS = "fk_abschluss";
     public static final String FIELD__BESCHREIBUNG = "beschreibung";
     public static final String FIELD__ANLEGER = "anleger";
     public static final String FIELD__ANGELEGT = "angelegt";
@@ -240,6 +241,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
     public static final String BUNDLE_NOTITEL = "VkVorhabenEditor.isOkForSaving().noTitel";
     public static final String BUNDLE_NOBESCH = "VkVorhabenEditor.isOkForSaving().noBeschreibung";
     public static final String BUNDLE_NOTEXT = "VkVorhabenEditor.isOkForSaving().noText";
+    public static final String BUNDLE_NOABSCHLUSS = "VkVorhabenEditor.isOkForSaving().noAbschluss";
+    public static final String BUNDLE_NOJAHR = "VkVorhabenEditor.isOkForSaving().noJahr";
+    public static final String BUNDLE_NOQUARTAL = "VkVorhabenEditor.isOkForSaving().noQuartal";
     public static final String BUNDLE_PASTYEAR = "VkVorhabenEditor.isOkForSaving().pastYear";
 
     public static final String BUNDLE_PANE_PREFIX = "VkVorhabenEditor.isOkForSaving().JOptionPane.message.prefix";
@@ -260,6 +264,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
     private static final String TITLE_NEW_VORHABEN = "ein neues Vorhaben anlegen...";
     private static final String KEIN_ABSENDER = "VorhabenkarteInWuNDa@stadt.wuppertal.de";
+    private static final String ABSCHLUSS_GEPLANT = "geplant";
 
     public static final String CHILD_TOSTRING_TEMPLATE = "%s";
     public static final String[] CHILD_TOSTRING_FIELDS = { "id" };
@@ -354,6 +359,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
     private JButton btnRemoveFoto;
     private JButton btnRemoveLink;
     private JButton btnSendMail;
+    private DefaultBindableReferenceCombo cbAbschluss;
     private JComboBox cbGeom;
     private FastBindableReferenceCombo cbHNr;
     FastBindableReferenceCombo cbKontakt;
@@ -373,6 +379,8 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
     private Box.Filler filler4;
     private Box.Filler filler5;
     private Box.Filler filler6;
+    private Box.Filler filler7;
+    private Box.Filler filler8;
     private JPanel jPanelAllgemein;
     private JPanel jPanelBuga;
     private JPanel jPanelDetails;
@@ -386,6 +394,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
     JTabbedPane jTabbedPane;
     private JLabel lblAbAm;
     private JLabel lblAbgeschlossen;
+    private JLabel lblAbschluss;
     private JLabel lblAbsender;
     private JLabel lblAngelegtAm;
     private JLabel lblAnleger;
@@ -523,6 +532,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
     private JTextField txtFotoHinweis;
     private JTextField txtFotoHinweisEndung;
     private JTextField txtFotoHinweisUrl;
+    private JTextField txtGeplant;
     private JTextField txtLetzteA;
     private JTextField txtLetzterB;
     private JTextField txtLink;
@@ -688,6 +698,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         loadDocumentListener = new LoaderListener();
         getVkDocumentLoader().addListener(loadDocumentListener);
         cbThema.setNullable(false);
+        cbAbschluss.setNullable(false);
         setReadOnly();
         /*  new SwingWorker<Void, Void>() {
          *
@@ -738,6 +749,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         txtStekHinweis = new JTextField();
         lblStek = new JLabel();
         blpStek = new DefaultBindableLabelsPanel(isEditor(), "Fokusraum STEK:", SORTING_OPTION);
+        lblAbschluss = new JLabel();
+        cbAbschluss = new DefaultBindableReferenceCombo(NULLABLE_OPTION, MANAGEABLE_OPTION, SORTING_OPTION);
+        txtGeplant = new JTextField();
         lblQuartal = new JLabel();
         spQuartal = new JSpinner();
         lblJahr = new JLabel();
@@ -747,6 +761,8 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         lblAbAm = new JLabel();
         txtAbAm = new JTextField();
         filler3 = new Box.Filler(new Dimension(0, 0), new Dimension(0, 0), new Dimension(32767, 0));
+        filler7 = new Box.Filler(new Dimension(0, 0), new Dimension(0, 0), new Dimension(32767, 0));
+        filler8 = new Box.Filler(new Dimension(0, 0), new Dimension(0, 0), new Dimension(32767, 0));
         jPanelFoto = new JPanel();
         lblFotos = new JLabel();
         txtFotoHinweis = new JTextField();
@@ -767,14 +783,15 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         lblStrasse = new JLabel();
         cbStrasse = new FastBindableReferenceCombo();
         lblHnr = new JLabel();
-        if (!isEditor()) {
+        if (!isEditor()){
             lblHNrRenderer = new JLabel();
         }
-        if (isEditor()) {
+        if (isEditor()){
             cbHNr = new FastBindableReferenceCombo(
-                    hnrSearch,
-                    hnrSearch.getRepresentationPattern(),
-                    hnrSearch.getRepresentationFields());
+                hnrSearch,
+                hnrSearch.getRepresentationPattern(),
+                hnrSearch.getRepresentationFields()
+            );
         }
         lblOrt = new JLabel();
         panOrt = new JPanel();
@@ -787,7 +804,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         scpSbz = new JScrollPane();
         taSbz = new JTextArea();
         lblGeom = new JLabel();
-        if (isEditor()) {
+        if (isEditor()){
             cbGeom = new DefaultCismapGeometryComboBoxEditor();
             ;
         }
@@ -917,8 +934,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         panMail.setLayout(new GridBagLayout());
 
-        lblNoMail.setText(
-            "Ihre Mailadresse konnte in der Datenbank leider nicht gefunden werden. Die Mail(s) werden aber verschickt. Stattdessen erscheint \"Vorhabenkarte\". An diesen Absender kann jedoch nicht geantwortet werden."); // NOI18N
+        lblNoMail.setText("Ihre Mailadresse konnte in der Datenbank leider nicht gefunden werden. Die Mail(s) werden aber verschickt. Stattdessen erscheint \"Vorhabenkarte\". An diesen Absender kann jedoch nicht geantwortet werden."); // NOI18N
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.insets = new Insets(10, 10, 10, 10);
         panMail.add(lblNoMail, gridBagConstraints);
@@ -928,12 +944,10 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         btnMenOkMail.setText("Ok");
         btnMenOkMail.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    btnMenOkMailActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                btnMenOkMailActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -972,12 +986,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         chVeroeffentlicht.setContentAreaFilled(false);
 
-        Binding binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.veroeffentlicht}"),
-                chVeroeffentlicht,
-                BeanProperty.create("selected"));
+        Binding binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.veroeffentlicht}"), chVeroeffentlicht, BeanProperty.create("selected"));
         binding.setSourceNullValue(false);
         binding.setSourceUnreadableValue(false);
         bindingGroup.addBinding(binding);
@@ -1025,17 +1034,13 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         txtAnleger.setMinimumSize(new Dimension(10, 24));
         txtAnleger.setPreferredSize(new Dimension(10, 24));
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.anleger}"),
-                txtAnleger,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.anleger}"), txtAnleger, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
@@ -1045,8 +1050,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         lblAngelegtAm.setFont(new Font("Tahoma", 1, 11)); // NOI18N
         lblAngelegtAm.setText("angelegt am:");
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridx = 4;
         gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.ipady = 10;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
@@ -1056,9 +1062,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         txtAngelegtAm.setMinimumSize(new Dimension(10, 24));
         txtAngelegtAm.setPreferredSize(new Dimension(10, 24));
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 4;
+        gridBagConstraints.gridx = 7;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
@@ -1079,17 +1085,13 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         txtLetzterB.setMinimumSize(new Dimension(10, 24));
         txtLetzterB.setPreferredSize(new Dimension(10, 24));
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.letzter_bearbeiter}"),
-                txtLetzterB,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.letzter_bearbeiter}"), txtLetzterB, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
@@ -1099,8 +1101,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         lblLetzteA.setFont(new Font("Tahoma", 1, 11)); // NOI18N
         lblLetzteA.setText("letzte Bearbeitung:");
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridx = 4;
         gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.ipady = 10;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
@@ -1110,9 +1113,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         txtLetzteA.setMinimumSize(new Dimension(10, 24));
         txtLetzteA.setPreferredSize(new Dimension(10, 24));
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 4;
+        gridBagConstraints.gridx = 7;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
@@ -1131,17 +1134,13 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints.insets = new Insets(2, 0, 2, 5);
         panDaten.add(lblTitel, gridBagConstraints);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.titel}"),
-                txtTitel,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.titel}"), txtTitel, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
@@ -1152,8 +1151,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         lblThema.setText("Thema:");
         lblThema.setToolTipText("");
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridx = 4;
         gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.ipady = 10;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
@@ -1162,18 +1162,13 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         cbThema.setFont(new Font("Dialog", 0, 12)); // NOI18N
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.fk_thema}"),
-                cbThema,
-                BeanProperty.create("selectedItem"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_thema}"), cbThema, BeanProperty.create("selectedItem"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 4;
+        gridBagConstraints.gridx = 7;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
@@ -1185,7 +1180,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 5;
+        gridBagConstraints.gridwidth = 9;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
@@ -1206,27 +1201,60 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         blpStek.setOpaque(false);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.arr_vorhaben_stek}"),
-                blpStek,
-                BeanProperty.create("selectedElements"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.arr_vorhaben_stek}"), blpStek, BeanProperty.create("selectedElements"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 5;
+        gridBagConstraints.gridwidth = 9;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
         panDaten.add(blpStek, gridBagConstraints);
 
-        lblQuartal.setFont(new Font("Tahoma", 1, 11)); // NOI18N
-        lblQuartal.setText("Geplanter Abschluss (Quartal):");
+        lblAbschluss.setFont(new Font("Tahoma", 1, 11)); // NOI18N
+        lblAbschluss.setText("Abschluss:");
+        lblAbschluss.setToolTipText("");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.ipady = 10;
+        gridBagConstraints.anchor = GridBagConstraints.WEST;
+        gridBagConstraints.insets = new Insets(2, 0, 2, 5);
+        panDaten.add(lblAbschluss, gridBagConstraints);
+
+        cbAbschluss.setFont(new Font("Dialog", 0, 12)); // NOI18N
+
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_abschluss}"), cbAbschluss, BeanProperty.create("selectedItem"));
+        bindingGroup.addBinding(binding);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.anchor = GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new Insets(2, 2, 2, 2);
+        panDaten.add(cbAbschluss, gridBagConstraints);
+
+        txtGeplant.setFont(new Font("Noto Sans", 2, 11)); // NOI18N
+        txtGeplant.setText("Bitte angeben:");
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = GridBagConstraints.VERTICAL;
+        gridBagConstraints.anchor = GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new Insets(2, 2, 2, 2);
+        panDaten.add(txtGeplant, gridBagConstraints);
+
+        lblQuartal.setFont(new Font("Tahoma", 1, 11)); // NOI18N
+        lblQuartal.setText("Quartal:");
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 4;
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.ipady = 10;
@@ -1238,55 +1266,45 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         spQuartal.setModel(new SpinnerNumberModel(1, 1, 4, 1));
         spQuartal.setPreferredSize(new Dimension(75, 20));
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.ende_quartal}"),
-                spQuartal,
-                BeanProperty.create("value"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.ende_quartal}"), spQuartal, BeanProperty.create("value"));
         binding.setSourceNullValue(1);
         binding.setSourceUnreadableValue(1);
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridx = 5;
         gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.fill = GridBagConstraints.VERTICAL;
+        gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
         panDaten.add(spQuartal, gridBagConstraints);
 
         lblJahr.setFont(new Font("Tahoma", 1, 11)); // NOI18N
-        lblJahr.setText("Geplanter Abschluss (Jahr):");
+        lblJahr.setText("Jahr:");
         lblJahr.setToolTipText("");
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridx = 7;
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.ipady = 10;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
-        gridBagConstraints.insets = new Insets(2, 0, 2, 5);
+        gridBagConstraints.insets = new Insets(2, 2, 2, 5);
         panDaten.add(lblJahr, gridBagConstraints);
 
         spJahr.setFont(new Font("Dialog", 0, 12)); // NOI18N
         spJahr.setModel(new SpinnerNumberModel(2025, 2025, 2100, 1));
         spJahr.setPreferredSize(new Dimension(75, 20));
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.ende_jahr}"),
-                spJahr,
-                BeanProperty.create("value"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.ende_jahr}"), spJahr, BeanProperty.create("value"));
         binding.setSourceNullValue(2025);
         binding.setSourceUnreadableValue(2025);
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 4;
+        gridBagConstraints.gridx = 8;
         gridBagConstraints.gridy = 5;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.fill = GridBagConstraints.VERTICAL;
+        gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
         panDaten.add(spJahr, gridBagConstraints);
 
@@ -1304,12 +1322,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         chAbgeschlossen.setContentAreaFilled(false);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.abgeschlossen}"),
-                chAbgeschlossen,
-                BeanProperty.create("selected"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.abgeschlossen}"), chAbgeschlossen, BeanProperty.create("selected"));
         binding.setSourceNullValue(false);
         binding.setSourceUnreadableValue(false);
         bindingGroup.addBinding(binding);
@@ -1317,6 +1330,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
@@ -1325,8 +1339,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         lblAbAm.setFont(new Font("Tahoma", 1, 11)); // NOI18N
         lblAbAm.setText("abgeschlossen am:");
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridx = 4;
         gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.ipady = 10;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
@@ -1336,21 +1351,35 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         txtAbAm.setMinimumSize(new Dimension(10, 24));
         txtAbAm.setPreferredSize(new Dimension(10, 24));
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 4;
+        gridBagConstraints.gridx = 7;
         gridBagConstraints.gridy = 7;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.anchor = GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
         panDaten.add(txtAbAm, gridBagConstraints);
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridx = 9;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new Insets(10, 10, 10, 10);
         panDaten.add(filler3, gridBagConstraints);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 6;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new Insets(10, 10, 10, 10);
+        panDaten.add(filler7, gridBagConstraints);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new Insets(10, 10, 10, 10);
+        panDaten.add(filler8, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1358,7 +1387,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new Insets(10, 10, 5, 10);
+        gridBagConstraints.insets = new Insets(10, 10, 5, 0);
         jPanelAllgemein.add(panDaten, gridBagConstraints);
 
         jPanelFoto.setOpaque(false);
@@ -1413,12 +1442,10 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         lstFotos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         lstFotos.setFixedCellWidth(75);
         lstFotos.addMouseListener(new MouseAdapter() {
-
-                @Override
-                public void mouseEntered(final MouseEvent evt) {
-                    lstFotosMouseEntered(evt);
-                }
-            });
+            public void mouseEntered(MouseEvent evt) {
+                lstFotosMouseEntered(evt);
+            }
+        });
         scpFotos.setViewportView(lstFotos);
 
         gridBagConstraints = new GridBagConstraints();
@@ -1442,12 +1469,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints.insets = new Insets(2, 0, 2, 5);
         jPanelFoto.add(lblLadenFotos, gridBagConstraints);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                lstFotos,
-                ELProperty.create("${selectedElement}"),
-                vkFotoPanel,
-                BeanProperty.create("cidsBean"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, lstFotos, ELProperty.create("${selectedElement}"), vkFotoPanel, BeanProperty.create("cidsBean"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -1462,38 +1484,32 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         panControlsNewFotos.setOpaque(false);
         panControlsNewFotos.setLayout(new GridBagLayout());
 
-        btnAddNewFoto.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_add_mini.png"))); // NOI18N
+        btnAddNewFoto.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_add_mini.png"))); // NOI18N
         btnAddNewFoto.setEnabled(false);
         btnAddNewFoto.setMaximumSize(new Dimension(39, 20));
         btnAddNewFoto.setMinimumSize(new Dimension(39, 20));
         btnAddNewFoto.setPreferredSize(new Dimension(25, 20));
         btnAddNewFoto.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    btnAddNewFotoActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                btnAddNewFotoActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.insets = new Insets(5, 5, 5, 5);
         panControlsNewFotos.add(btnAddNewFoto, gridBagConstraints);
 
-        btnRemoveFoto.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_remove_mini.png"))); // NOI18N
+        btnRemoveFoto.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_remove_mini.png"))); // NOI18N
         btnRemoveFoto.setEnabled(false);
         btnRemoveFoto.setMaximumSize(new Dimension(39, 20));
         btnRemoveFoto.setMinimumSize(new Dimension(39, 20));
         btnRemoveFoto.setPreferredSize(new Dimension(25, 20));
         btnRemoveFoto.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    btnRemoveFotoActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                btnRemoveFotoActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
@@ -1529,11 +1545,10 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         panOrtHinweis.setLayout(new GridBagLayout());
 
         taOrtHinweis.setColumns(20);
-        taOrtHinweis.setFont(new Font("Noto Sans", 2, 12));                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    // NOI18N
+        taOrtHinweis.setFont(new Font("Noto Sans", 2, 12)); // NOI18N
         taOrtHinweis.setLineWrap(true);
         taOrtHinweis.setRows(3);
-        taOrtHinweis.setText(
-            "Damit eine Bearbeitung einfacher ist, laufen einige Dinge automatisch ab:\n   • Bei einem neuen Vorhaben wird bei der Auswahl (Änderung) der Hausnummer die Geometrie aus dieser übernommen. Sollte die Geometrie schon vorhanden sein, so wird gefragt, ob diese geändert werden soll.\n   • Bei bestehenden Vorhaben passiert dies nicht automatisch. Über den Zauberstab kann jedoch jederzeit die Adressgeometrie übernommen werden.\n   • Wird das Häkchen bei stadtweit gesetzt, so wird die ausgewählte Adresse entfernt und die Auswahllisten grauen aus. Ist keine Geometrie vorhanden, so wird ein Punkt am Rathaus gesetzt. Ist eine Geometrie vorhanden wird diese nicht verändert.\n   • Wird das Häkchen bei stadtweit entfernt, so ist wieder eine Auswahl der Adresse möglich. Es erfolgt keine Änderung der Geometrie.\nDie Geometrie kann unabhängig von Adresse bzw. stadtweit angepasst bzw. auch gelöscht werden. Deswegen ist diese ein Pflichtattribut."); // NOI18N
+        taOrtHinweis.setText("Damit eine Bearbeitung einfacher ist, laufen einige Dinge automatisch ab:\n   • Bei einem neuen Vorhaben wird bei der Auswahl (Änderung) der Hausnummer die Geometrie aus dieser übernommen. Sollte die Geometrie schon vorhanden sein, so wird gefragt, ob diese geändert werden soll.\n   • Bei bestehenden Vorhaben passiert dies nicht automatisch. Über den Zauberstab kann jedoch jederzeit die Adressgeometrie übernommen werden.\n   • Wird das Häkchen bei stadtweit gesetzt, so wird die ausgewählte Adresse entfernt und die Auswahllisten grauen aus. Ist keine Geometrie vorhanden, so wird ein Punkt am Rathaus gesetzt. Ist eine Geometrie vorhanden wird diese nicht verändert.\n   • Wird das Häkchen bei stadtweit entfernt, so ist wieder eine Auswahl der Adresse möglich. Es erfolgt keine Änderung der Geometrie.\nDie Geometrie kann unabhängig von Adresse bzw. stadtweit angepasst bzw. auch gelöscht werden. Deswegen ist diese ein Pflichtattribut."); // NOI18N
         taOrtHinweis.setWrapStyleWord(true);
         scpOrtHinweis.setViewportView(taOrtHinweis);
 
@@ -1574,21 +1589,14 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         cbStrasse.setMaximumRowCount(20);
         cbStrasse.setModel(new LoadModelCb());
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.fk_strasse}"),
-                cbStrasse,
-                BeanProperty.create("selectedItem"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_strasse}"), cbStrasse, BeanProperty.create("selectedItem"));
         bindingGroup.addBinding(binding);
 
         cbStrasse.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    cbStrasseActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                cbStrasseActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 4;
@@ -1609,20 +1617,16 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints.insets = new Insets(2, 0, 2, 5);
         panDatenOrt.add(lblHnr, gridBagConstraints);
 
-        if (!isEditor()) {
+        if (!isEditor()){
             lblHNrRenderer.setFont(new Font("Dialog", 0, 12)); // NOI18N
 
-            binding = Bindings.createAutoBinding(
-                    AutoBinding.UpdateStrategy.READ_WRITE,
-                    this,
-                    ELProperty.create("${cidsBean.fk_adresse.hausnummer}"),
-                    lblHNrRenderer,
-                    BeanProperty.create("text"));
+            binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_adresse.hausnummer}"), lblHNrRenderer, BeanProperty.create("text"));
             binding.setSourceNullValue("----");
             binding.setSourceUnreadableValue("----");
             bindingGroup.addBinding(binding);
+
         }
-        if (!isEditor()) {
+        if (!isEditor()){
             gridBagConstraints = new GridBagConstraints();
             gridBagConstraints.gridx = 4;
             gridBagConstraints.gridy = 4;
@@ -1633,21 +1637,17 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
             panDatenOrt.add(lblHNrRenderer, gridBagConstraints);
         }
 
-        if (isEditor()) {
+        if (isEditor()){
             cbHNr.setMaximumRowCount(20);
             cbHNr.setEnabled(false);
             cbHNr.setMinimumSize(new Dimension(100, 19));
             cbHNr.setPreferredSize(new Dimension(100, 19));
 
-            binding = Bindings.createAutoBinding(
-                    AutoBinding.UpdateStrategy.READ_WRITE,
-                    this,
-                    ELProperty.create("${cidsBean.fk_adresse}"),
-                    cbHNr,
-                    BeanProperty.create("selectedItem"));
+            binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_adresse}"), cbHNr, BeanProperty.create("selectedItem"));
             bindingGroup.addBinding(binding);
+
         }
-        if (isEditor()) {
+        if (isEditor()){
             gridBagConstraints = new GridBagConstraints();
             gridBagConstraints.gridx = 4;
             gridBagConstraints.gridy = 4;
@@ -1676,12 +1676,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         taOrt.setTabSize(9);
         taOrt.setWrapStyleWord(true);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.ortsbeschreibung}"),
-                taOrt,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.ortsbeschreibung}"), taOrt, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         scpOrt.setViewportView(taOrt);
@@ -1722,12 +1717,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         chStadtweit.setContentAreaFilled(false);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.stadtweit}"),
-                chStadtweit,
-                BeanProperty.create("selected"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.stadtweit}"), chStadtweit, BeanProperty.create("selected"));
         binding.setSourceNullValue(false);
         binding.setSourceUnreadableValue(false);
         bindingGroup.addBinding(binding);
@@ -1793,19 +1783,15 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints.insets = new Insets(2, 0, 2, 5);
         panDatenOrt.add(lblGeom, gridBagConstraints);
 
-        if (isEditor()) {
+        if (isEditor()){
             cbGeom.setFont(new Font("Dialog", 0, 12)); // NOI18N
 
-            binding = Bindings.createAutoBinding(
-                    AutoBinding.UpdateStrategy.READ_WRITE,
-                    this,
-                    ELProperty.create("${cidsBean.fk_geom}"),
-                    cbGeom,
-                    BeanProperty.create("selectedItem"));
+            binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_geom}"), cbGeom, BeanProperty.create("selectedItem"));
             binding.setConverter(((DefaultCismapGeometryComboBoxEditor)cbGeom).getConverter());
             bindingGroup.addBinding(binding);
+
         }
-        if (isEditor()) {
+        if (isEditor()){
             gridBagConstraints = new GridBagConstraints();
             gridBagConstraints.gridx = 1;
             gridBagConstraints.gridy = 5;
@@ -1936,12 +1922,10 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         lstBeschluesse.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         lstBeschluesse.setFixedCellWidth(75);
         lstBeschluesse.addMouseListener(new MouseAdapter() {
-
-                @Override
-                public void mouseEntered(final MouseEvent evt) {
-                    lstBeschluesseMouseEntered(evt);
-                }
-            });
+            public void mouseEntered(MouseEvent evt) {
+                lstBeschluesseMouseEntered(evt);
+            }
+        });
         scpBeschluesse.setViewportView(lstBeschluesse);
 
         gridBagConstraints = new GridBagConstraints();
@@ -1952,12 +1936,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints.insets = new Insets(1, 0, 0, 0);
         jPanelDokBeschluesse.add(scpBeschluesse, gridBagConstraints);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                lstBeschluesse,
-                ELProperty.create("${selectedElement}"),
-                vkBeschlussPanel,
-                BeanProperty.create("cidsBean"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, lstBeschluesse, ELProperty.create("${selectedElement}"), vkBeschlussPanel, BeanProperty.create("cidsBean"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -1972,38 +1951,32 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         panControlsNewBeschluesse.setOpaque(false);
         panControlsNewBeschluesse.setLayout(new GridBagLayout());
 
-        btnAddNewBeschluss.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_add_mini.png"))); // NOI18N
+        btnAddNewBeschluss.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_add_mini.png"))); // NOI18N
         btnAddNewBeschluss.setEnabled(false);
         btnAddNewBeschluss.setMaximumSize(new Dimension(39, 20));
         btnAddNewBeschluss.setMinimumSize(new Dimension(39, 20));
         btnAddNewBeschluss.setPreferredSize(new Dimension(25, 20));
         btnAddNewBeschluss.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    btnAddNewBeschlussActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                btnAddNewBeschlussActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.insets = new Insets(5, 5, 5, 5);
         panControlsNewBeschluesse.add(btnAddNewBeschluss, gridBagConstraints);
 
-        btnRemoveBeschluss.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_remove_mini.png"))); // NOI18N
+        btnRemoveBeschluss.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_remove_mini.png"))); // NOI18N
         btnRemoveBeschluss.setEnabled(false);
         btnRemoveBeschluss.setMaximumSize(new Dimension(39, 20));
         btnRemoveBeschluss.setMinimumSize(new Dimension(39, 20));
         btnRemoveBeschluss.setPreferredSize(new Dimension(25, 20));
         btnRemoveBeschluss.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    btnRemoveBeschlussActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                btnRemoveBeschlussActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
@@ -2049,12 +2022,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         taBeschreibung.setToolTipText("");
         taBeschreibung.setWrapStyleWord(true);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.beschreibung}"),
-                taBeschreibung,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.beschreibung}"), taBeschreibung, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         scpBeschreibung.setViewportView(taBeschreibung);
@@ -2093,12 +2061,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints.insets = new Insets(2, 0, 2, 5);
         panDetails.add(lblLink, gridBagConstraints);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.link}"),
-                txtLink,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.link}"), txtLink, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -2113,8 +2076,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         panLink.setOpaque(false);
         panLink.setLayout(new GridBagLayout());
 
-        lblLinkCheck.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/status-busy.png"))); // NOI18N
+        lblLinkCheck.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/status-busy.png"))); // NOI18N
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
@@ -2142,12 +2104,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         chBB.setContentAreaFilled(false);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.buergerbeteiligung}"),
-                chBB,
-                BeanProperty.create("selected"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.buergerbeteiligung}"), chBB, BeanProperty.create("selected"));
         binding.setSourceNullValue(false);
         binding.setSourceUnreadableValue(false);
         bindingGroup.addBinding(binding);
@@ -2182,12 +2139,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         taText.setWrapStyleWord(true);
         taText.setEnabled(false);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.bb_text}"),
-                taText,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.bb_text}"), taText, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         scpText.setViewportView(taText);
@@ -2229,12 +2181,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         txtUrl.setEnabled(false);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.bb_url}"),
-                txtUrl,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.bb_url}"), txtUrl, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -2249,8 +2196,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         panUrl.setOpaque(false);
         panUrl.setLayout(new GridBagLayout());
 
-        lblUrlCheck.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/status-busy.png"))); // NOI18N
+        lblUrlCheck.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/status-busy.png"))); // NOI18N
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
@@ -2279,14 +2225,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         cbKontakt.setMaximumRowCount(20);
         cbKontakt.setModel(new LoadModelCb());
-        cbKontakt.setRepresentationFields(new String[] { "mail" });
+        cbKontakt.setRepresentationFields(new String[] {"mail"});
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.fk_kontakt}"),
-                cbKontakt,
-                BeanProperty.create("selectedItem"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_kontakt}"), cbKontakt, BeanProperty.create("selectedItem"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -2332,7 +2273,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         taAnhangHinweis.setFont(new Font("Noto Sans", 2, 12)); // NOI18N
         taAnhangHinweis.setLineWrap(true);
         taAnhangHinweis.setRows(3);
-        taAnhangHinweis.setText("Text Jonathan");              // NOI18N
+        taAnhangHinweis.setText("Text Jonathan"); // NOI18N
         taAnhangHinweis.setWrapStyleWord(true);
         scpAnhangHinweis.setViewportView(taAnhangHinweis);
 
@@ -2403,12 +2344,10 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         lstLinks.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         lstLinks.setFixedCellWidth(75);
         lstLinks.addMouseListener(new MouseAdapter() {
-
-                @Override
-                public void mouseEntered(final MouseEvent evt) {
-                    lstLinksMouseEntered(evt);
-                }
-            });
+            public void mouseEntered(MouseEvent evt) {
+                lstLinksMouseEntered(evt);
+            }
+        });
         scpLinks.setViewportView(lstLinks);
 
         gridBagConstraints = new GridBagConstraints();
@@ -2419,12 +2358,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints.insets = new Insets(1, 0, 0, 0);
         jPanelDokLinks.add(scpLinks, gridBagConstraints);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                lstLinks,
-                ELProperty.create("${selectedElement}"),
-                vkLinkPanel,
-                BeanProperty.create("cidsBean"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, lstLinks, ELProperty.create("${selectedElement}"), vkLinkPanel, BeanProperty.create("cidsBean"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -2439,38 +2373,32 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         panControlsNewLinks.setOpaque(false);
         panControlsNewLinks.setLayout(new GridBagLayout());
 
-        btnAddNewLink.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_add_mini.png"))); // NOI18N
+        btnAddNewLink.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_add_mini.png"))); // NOI18N
         btnAddNewLink.setEnabled(false);
         btnAddNewLink.setMaximumSize(new Dimension(39, 20));
         btnAddNewLink.setMinimumSize(new Dimension(39, 20));
         btnAddNewLink.setPreferredSize(new Dimension(25, 20));
         btnAddNewLink.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    btnAddNewLinkActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                btnAddNewLinkActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.insets = new Insets(5, 5, 5, 5);
         panControlsNewLinks.add(btnAddNewLink, gridBagConstraints);
 
-        btnRemoveLink.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_remove_mini.png"))); // NOI18N
+        btnRemoveLink.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_remove_mini.png"))); // NOI18N
         btnRemoveLink.setEnabled(false);
         btnRemoveLink.setMaximumSize(new Dimension(39, 20));
         btnRemoveLink.setMinimumSize(new Dimension(39, 20));
         btnRemoveLink.setPreferredSize(new Dimension(25, 20));
         btnRemoveLink.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    btnRemoveLinkActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                btnRemoveLinkActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
@@ -2556,12 +2484,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints.insets = new Insets(1, 0, 0, 0);
         jPanelDokDokumente.add(scpDokumente, gridBagConstraints);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                lstDokumente,
-                ELProperty.create("${selectedElement}"),
-                vkDokumentPanel,
-                BeanProperty.create("cidsBean"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, lstDokumente, ELProperty.create("${selectedElement}"), vkDokumentPanel, BeanProperty.create("cidsBean"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -2589,38 +2512,32 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         panControlsNewDokumente.setOpaque(false);
         panControlsNewDokumente.setLayout(new GridBagLayout());
 
-        btnAddNewDokument.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_add_mini.png"))); // NOI18N
+        btnAddNewDokument.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_add_mini.png"))); // NOI18N
         btnAddNewDokument.setEnabled(false);
         btnAddNewDokument.setMaximumSize(new Dimension(39, 20));
         btnAddNewDokument.setMinimumSize(new Dimension(39, 20));
         btnAddNewDokument.setPreferredSize(new Dimension(25, 20));
         btnAddNewDokument.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    btnAddNewDokumentActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                btnAddNewDokumentActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.insets = new Insets(5, 5, 5, 5);
         panControlsNewDokumente.add(btnAddNewDokument, gridBagConstraints);
 
-        btnRemoveDokument.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_remove_mini.png"))); // NOI18N
+        btnRemoveDokument.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/objecteditors/wunda_blau/edit_remove_mini.png"))); // NOI18N
         btnRemoveDokument.setEnabled(false);
         btnRemoveDokument.setMaximumSize(new Dimension(39, 20));
         btnRemoveDokument.setMinimumSize(new Dimension(39, 20));
         btnRemoveDokument.setPreferredSize(new Dimension(25, 20));
         btnRemoveDokument.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    btnRemoveDokumentActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                btnRemoveDokumentActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
@@ -2647,12 +2564,14 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         panFillerUnten4.setName(""); // NOI18N
         panFillerUnten4.setOpaque(false);
 
-        final GroupLayout panFillerUnten4Layout = new GroupLayout(panFillerUnten4);
+        GroupLayout panFillerUnten4Layout = new GroupLayout(panFillerUnten4);
         panFillerUnten4.setLayout(panFillerUnten4Layout);
-        panFillerUnten4Layout.setHorizontalGroup(panFillerUnten4Layout.createParallelGroup(
-                GroupLayout.Alignment.LEADING).addGap(0, 0, Short.MAX_VALUE));
-        panFillerUnten4Layout.setVerticalGroup(panFillerUnten4Layout.createParallelGroup(
-                GroupLayout.Alignment.LEADING).addGap(0, 0, Short.MAX_VALUE));
+        panFillerUnten4Layout.setHorizontalGroup(panFillerUnten4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+        panFillerUnten4Layout.setVerticalGroup(panFillerUnten4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -2678,7 +2597,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         taMailHinweis.setFont(new Font("Noto Sans", 2, 12)); // NOI18N
         taMailHinweis.setLineWrap(true);
         taMailHinweis.setRows(2);
-        taMailHinweis.setText("Text Hinweis\n");             // NOI18N
+        taMailHinweis.setText("Text Hinweis\n"); // NOI18N
         taMailHinweis.setWrapStyleWord(true);
         scpMailHinweis.setViewportView(taMailHinweis);
 
@@ -2832,19 +2751,16 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         gridBagConstraints.insets = new Insets(2, 2, 2, 2);
         panIntern.add(panBemerkung, gridBagConstraints);
 
-        btnSendMail.setIcon(new ImageIcon(
-                getClass().getResource("/de/cismet/cids/custom/wunda_blau/res/mail_new.png"))); // NOI18N
+        btnSendMail.setIcon(new ImageIcon(getClass().getResource("/de/cismet/cids/custom/wunda_blau/res/mail_new.png"))); // NOI18N
         btnSendMail.setToolTipText("Mail versenden");
         btnSendMail.setMaximumSize(new Dimension(198, 150));
         btnSendMail.setMinimumSize(new Dimension(20, 19));
         btnSendMail.setPreferredSize(new Dimension(66, 48));
         btnSendMail.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent evt) {
-                    btnSendMailActionPerformed(evt);
-                }
-            });
+            public void actionPerformed(ActionEvent evt) {
+                btnSendMailActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 10;
@@ -2870,7 +2786,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         taFeedbackHinweis.setFont(new Font("Noto Sans", 2, 12)); // NOI18N
         taFeedbackHinweis.setLineWrap(true);
         taFeedbackHinweis.setRows(2);
-        taFeedbackHinweis.setText("Text Protokoll");             // NOI18N
+        taFeedbackHinweis.setText("Text Protokoll"); // NOI18N
         taFeedbackHinweis.setWrapStyleWord(true);
         scpFeedbackHinweis.setViewportView(taFeedbackHinweis);
 
@@ -2961,12 +2877,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         chBuga.setContentAreaFilled(false);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.buga}"),
-                chBuga,
-                BeanProperty.create("selected"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.buga}"), chBuga, BeanProperty.create("selected"));
         binding.setSourceNullValue(false);
         binding.setSourceUnreadableValue(false);
         bindingGroup.addBinding(binding);
@@ -2992,12 +2903,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         cbTeilareal.setFont(new Font("Dialog", 0, 12)); // NOI18N
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.fk_teilareal}"),
-                cbTeilareal,
-                BeanProperty.create("selectedItem"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_teilareal}"), cbTeilareal, BeanProperty.create("selectedItem"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -3021,14 +2927,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         lblKern.setFont(new Font("Tahoma", 0, 11)); // NOI18N
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.fk_teilareal.fk_kernareal.name}"),
-                lblKern,
-                BeanProperty.create("text"));
-        binding.setSourceNullValue(null);
-        binding.setSourceUnreadableValue(null);
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_teilareal.fk_kernareal.name}"), lblKern, BeanProperty.create("text"));
+        binding.setSourceNullValue("null");
+        binding.setSourceUnreadableValue("null");
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -3075,12 +2976,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         cbNutzungW.setFont(new Font("Dialog", 0, 12)); // NOI18N
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.fk_nutzung_waehrend}"),
-                cbNutzungW,
-                BeanProperty.create("selectedItem"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_nutzung_waehrend}"), cbNutzungW, BeanProperty.create("selectedItem"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -3094,12 +2990,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
 
         cbNutzungN.setFont(new Font("Dialog", 0, 12)); // NOI18N
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.fk_nutzung_nach}"),
-                cbNutzungN,
-                BeanProperty.create("selectedItem"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.fk_nutzung_nach}"), cbNutzungN, BeanProperty.create("selectedItem"));
         bindingGroup.addBinding(binding);
 
         gridBagConstraints = new GridBagConstraints();
@@ -3131,12 +3022,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         taFinanzierungW.setToolTipText("");
         taFinanzierungW.setWrapStyleWord(true);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.finanzierung_waehrend}"),
-                taFinanzierungW,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.finanzierung_waehrend}"), taFinanzierungW, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         scpIFinanzierungW.setViewportView(taFinanzierungW);
@@ -3172,12 +3058,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         taFinanzierungN.setToolTipText("");
         taFinanzierungN.setWrapStyleWord(true);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.finanzierung_nach}"),
-                taFinanzierungN,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.finanzierung_nach}"), taFinanzierungN, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         scpFinanzierungN.setViewportView(taFinanzierungN);
@@ -3225,12 +3106,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         taInhaltW.setToolTipText("");
         taInhaltW.setWrapStyleWord(true);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.inhalt_waehrend}"),
-                taInhaltW,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.inhalt_waehrend}"), taInhaltW, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         scpInhaltW.setViewportView(taInhaltW);
@@ -3273,12 +3149,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         taInhaltN.setToolTipText("");
         taInhaltN.setWrapStyleWord(true);
 
-        binding = Bindings.createAutoBinding(
-                AutoBinding.UpdateStrategy.READ_WRITE,
-                this,
-                ELProperty.create("${cidsBean.inhalt_nach}"),
-                taInhaltN,
-                BeanProperty.create("text"));
+        binding = Bindings.createAutoBinding(AutoBinding.UpdateStrategy.READ_WRITE, this, ELProperty.create("${cidsBean.inhalt_nach}"), taInhaltN, BeanProperty.create("text"));
         bindingGroup.addBinding(binding);
 
         scpInhaltN.setViewportView(taInhaltN);
@@ -3358,22 +3229,22 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         add(panContent, gridBagConstraints);
 
         bindingGroup.bind();
-    } // </editor-fold>//GEN-END:initComponents
+    }// </editor-fold>//GEN-END:initComponents
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void lstBeschluesseMouseEntered(final MouseEvent evt) { //GEN-FIRST:event_lstBeschluesseMouseEntered
-    }                                                               //GEN-LAST:event_lstBeschluesseMouseEntered
+    private void lstBeschluesseMouseEntered(final MouseEvent evt) {//GEN-FIRST:event_lstBeschluesseMouseEntered
+    }//GEN-LAST:event_lstBeschluesseMouseEntered
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void btnAddNewBeschlussActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_btnAddNewBeschlussActionPerformed
+    private void btnAddNewBeschlussActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_btnAddNewBeschlussActionPerformed
         if (getVkDocumentLoader().getLoadingCompletedWithoutError()) {
             if (getCidsBean() != null) {
                 try {
@@ -3402,14 +3273,14 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 }
             }
         }
-    } //GEN-LAST:event_btnAddNewBeschlussActionPerformed
+    }//GEN-LAST:event_btnAddNewBeschlussActionPerformed
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void btnRemoveBeschlussActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_btnRemoveBeschlussActionPerformed
+    private void btnRemoveBeschlussActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_btnRemoveBeschlussActionPerformed
         if (getVkDocumentLoader().getLoadingCompletedWithoutError()) {
             if (getCidsBean() != null) {
                 final Object selectedObject = lstBeschluesse.getSelectedValue();
@@ -3443,22 +3314,22 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 }
             }
         }
-    } //GEN-LAST:event_btnRemoveBeschlussActionPerformed
+    }//GEN-LAST:event_btnRemoveBeschlussActionPerformed
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void lstLinksMouseEntered(final MouseEvent evt) { //GEN-FIRST:event_lstLinksMouseEntered
-    }                                                         //GEN-LAST:event_lstLinksMouseEntered
+    private void lstLinksMouseEntered(final MouseEvent evt) {//GEN-FIRST:event_lstLinksMouseEntered
+    }//GEN-LAST:event_lstLinksMouseEntered
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void btnAddNewLinkActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_btnAddNewLinkActionPerformed
+    private void btnAddNewLinkActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_btnAddNewLinkActionPerformed
         if (getVkDocumentLoader().getLoadingCompletedWithoutError()) {
             if (getCidsBean() != null) {
                 try {
@@ -3487,14 +3358,14 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 }
             }
         }
-    } //GEN-LAST:event_btnAddNewLinkActionPerformed
+    }//GEN-LAST:event_btnAddNewLinkActionPerformed
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void btnRemoveLinkActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_btnRemoveLinkActionPerformed
+    private void btnRemoveLinkActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_btnRemoveLinkActionPerformed
         if (getVkDocumentLoader().getLoadingCompletedWithoutError()) {
             if (getCidsBean() != null) {
                 final Object selectedObject = lstLinks.getSelectedValue();
@@ -3526,14 +3397,14 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 }
             }
         }
-    } //GEN-LAST:event_btnRemoveLinkActionPerformed
+    }//GEN-LAST:event_btnRemoveLinkActionPerformed
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void btnRemoveDokumentActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_btnRemoveDokumentActionPerformed
+    private void btnRemoveDokumentActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_btnRemoveDokumentActionPerformed
         if (getVkDocumentLoader().getLoadingCompletedWithoutError()) {
             if (getCidsBean() != null) {
                 final Object selectedObject = lstDokumente.getSelectedValue();
@@ -3567,14 +3438,14 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 }
             }
         }
-    } //GEN-LAST:event_btnRemoveDokumentActionPerformed
+    }//GEN-LAST:event_btnRemoveDokumentActionPerformed
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void btnAddNewDokumentActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_btnAddNewDokumentActionPerformed
+    private void btnAddNewDokumentActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_btnAddNewDokumentActionPerformed
         if (getVkDocumentLoader().getLoadingCompletedWithoutError()) {
             if (getCidsBean() != null) {
                 try {
@@ -3603,14 +3474,14 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 }
             }
         }
-    } //GEN-LAST:event_btnAddNewDokumentActionPerformed
+    }//GEN-LAST:event_btnAddNewDokumentActionPerformed
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void btnAddNewFotoActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_btnAddNewFotoActionPerformed
+    private void btnAddNewFotoActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_btnAddNewFotoActionPerformed
         if (getVkDocumentLoader().getLoadingCompletedWithoutError()) {
             if (getCidsBean() != null) {
                 try {
@@ -3639,14 +3510,14 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 }
             }
         }
-    } //GEN-LAST:event_btnAddNewFotoActionPerformed
+    }//GEN-LAST:event_btnAddNewFotoActionPerformed
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void btnRemoveFotoActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_btnRemoveFotoActionPerformed
+    private void btnRemoveFotoActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_btnRemoveFotoActionPerformed
         if (getVkDocumentLoader().getLoadingCompletedWithoutError()) {
             if (getCidsBean() != null) {
                 final Object selectedObject = lstFotos.getSelectedValue();
@@ -3678,35 +3549,35 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 }
             }
         }
-    } //GEN-LAST:event_btnRemoveFotoActionPerformed
+    }//GEN-LAST:event_btnRemoveFotoActionPerformed
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void lstFotosMouseEntered(final MouseEvent evt) { //GEN-FIRST:event_lstFotosMouseEntered
-    }                                                         //GEN-LAST:event_lstFotosMouseEntered
+    private void lstFotosMouseEntered(final MouseEvent evt) {//GEN-FIRST:event_lstFotosMouseEntered
+    }//GEN-LAST:event_lstFotosMouseEntered
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void cbStrasseActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_cbStrasseActionPerformed
+    private void cbStrasseActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_cbStrasseActionPerformed
         if (isEditor() && (getCidsBean() != null) && (getCidsBean().getProperty(FIELD__STRASSE_SCHLUESSEL) != null)) {
             cbHNr.setSelectedItem(null);
             cbHNr.setEnabled(true);
             refreshHnr();
         }
-    }                                                              //GEN-LAST:event_cbStrasseActionPerformed
+    }//GEN-LAST:event_cbStrasseActionPerformed
 
     /**
      * DOCUMENT ME!
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void btnSendMailActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_btnSendMailActionPerformed
+    private void btnSendMailActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_btnSendMailActionPerformed
         final StringBuilder userFeedback = new StringBuilder();
         // Ermitteln der Mailadresse des Users
         String userMail = "vk";
@@ -3839,7 +3710,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 LOG.error("Cannot found titel thema", e);
             }
         }
-    } //GEN-LAST:event_btnSendMailActionPerformed
+    }//GEN-LAST:event_btnSendMailActionPerformed
 
     /**
      * DOCUMENT ME!
@@ -3893,7 +3764,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
      *
      * @param  evt  DOCUMENT ME!
      */
-    private void btnMenOkMailActionPerformed(final ActionEvent evt) { //GEN-FIRST:event_btnMenOkMailActionPerformed
+    private void btnMenOkMailActionPerformed(final ActionEvent evt) {//GEN-FIRST:event_btnMenOkMailActionPerformed
         try {
             dlgMail.setVisible(false);
         } catch (Exception ex) {
@@ -3901,7 +3772,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         } finally {
             dlgMail.setVisible(false);
         }
-    }                                                                 //GEN-LAST:event_btnMenOkMailActionPerformed
+    }//GEN-LAST:event_btnMenOkMailActionPerformed
 
     /**
      * DOCUMENT ME!
@@ -4032,20 +3903,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 } catch (Exception e) {
                     LOG.error("Cannot set veroeffent", e);
                 }
-                try {
-                    getCidsBean().setProperty(
-                        FIELD__JAHR,
-                        2025);
-                } catch (Exception e) {
-                    LOG.error("Cannot set ende geplant", e);
-                }
-                try {
-                    getCidsBean().setProperty(
-                        FIELD__QUARTAL,
-                        1);
-                } catch (Exception e) {
-                    LOG.error("Cannot set ende quartal", e);
-                }
+                txtGeplant.setVisible(false);
+                spJahr.setEnabled(false);
+                spQuartal.setEnabled(false);
             } else {
                 hatBB();
                 setStadtbezirke();
@@ -4053,6 +3913,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 checkLink();
                 setAbgeschlossenText();
             }
+            handleAbschluss();
             setBugaEdit();
             txtAngelegtAm.setText(DATE_FORMAT.format(cidsBean.getProperty(FIELD__ANGELEGT)));
             setEnde();
@@ -4077,6 +3938,25 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 {
                     final JList pop = ((ComboPopup)cbThema.getUI().getAccessibleChild(cbThema, 0)).getList();
                     final JTextField txt = (JTextField)cbThema.getEditor().getEditorComponent();
+                }
+                StaticSwingTools.decorateWithFixedAutoCompleteDecorator(cbAbschluss);
+                {
+                    final JList pop = ((ComboPopup)cbAbschluss.getUI().getAccessibleChild(cbAbschluss, 0)).getList();
+                    final JTextField txt = (JTextField)cbAbschluss.getEditor().getEditorComponent();
+                }
+            } else {
+                if (getCidsBean().getProperty(FIELD__ABSCHLUSS).toString().equals(ABSCHLUSS_GEPLANT)){
+                    RendererTools.jSpinnerShouldLookLikeLabel(spJahr);
+                    RendererTools.makeDoubleSpinnerWithoutButtons(spJahr, 0);
+                    RendererTools.makeReadOnly(spJahr);
+                    RendererTools.jSpinnerShouldLookLikeLabel(spQuartal);
+                    RendererTools.makeDoubleSpinnerWithoutButtons(spQuartal, 0);
+                    RendererTools.makeReadOnly(spQuartal); 
+                } else {
+                    spJahr.setVisible(false);
+                    spQuartal.setVisible(false);
+                    lblJahr.setVisible(false);
+                    lblQuartal.setVisible(false);
                 }
             }
             beanHNr = ((CidsBean)getCidsBean().getProperty(FIELD__HNR));
@@ -4284,18 +4164,13 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         if (!(isEditor())) {
             RendererTools.makeReadOnly(txtTitel);
             RendererTools.makeReadOnly(cbThema);
+            RendererTools.makeReadOnly(cbAbschluss);
             RendererTools.makeReadOnly(cbNutzungW);
             RendererTools.makeReadOnly(cbNutzungN);
             RendererTools.makeReadOnly(cbTeilareal);
             RendererTools.makeReadOnly(cbKontakt);
             RendererTools.makeReadOnly(chAbgeschlossen);
             RendererTools.makeReadOnly(blpStek);
-            RendererTools.jSpinnerShouldLookLikeLabel(spJahr);
-            RendererTools.makeDoubleSpinnerWithoutButtons(spJahr, 0);
-            RendererTools.makeReadOnly(spJahr);
-            RendererTools.jSpinnerShouldLookLikeLabel(spQuartal);
-            RendererTools.makeDoubleSpinnerWithoutButtons(spQuartal, 0);
-            RendererTools.makeReadOnly(spQuartal);
             RendererTools.makeReadOnly(chVeroeffentlicht);
             RendererTools.makeReadOnly(chAbgeschlossen);
             lblGeom.setVisible(isEditor());
@@ -4315,6 +4190,8 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
             RendererTools.makeReadOnly(txtLink);
             RendererTools.makeReadOnly(taText);
             RendererTools.makeReadOnly(txtUrl);
+            txtGeplant.setVisible(false);
+            txtGeplant.setText("");
             txtUrl.setEnabled(true);
             taText.setEnabled(true);
             panControlsNewBeschluesse.setVisible(false);
@@ -4333,6 +4210,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
         RendererTools.makeReadOnly(txtFotoHinweisUrl);
         RendererTools.makeReadOnly(txtFotoHinweisEndung);
         RendererTools.makeReadOnly(txtStekHinweis);
+        RendererTools.makeReadOnly(txtGeplant);
         RendererTools.makeReadOnly(taOrtHinweis);
         RendererTools.makeReadOnly(txtDokumenteHinweis);
         RendererTools.makeReadOnly(txtDokumenteHinweisUrl);
@@ -4664,6 +4542,7 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
             cbHNr.removeActionListener(hnrActionListener);
             cbHNr.removeAll();
             cbThema.removeAll();
+            cbAbschluss.removeAll();
             if (getCidsBean() != null) {
                 LOG.info("remove propchange vk_vorhaben: " + getCidsBean());
                 getCidsBean().removePropertyChangeListener(this);
@@ -4788,7 +4667,9 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 setGeomFromAdress();
             }
         }
-
+        if (evt.getPropertyName().equals(FIELD__ABSCHLUSS)) {
+            handleAbschluss();
+        }
         if (evt.getPropertyName().equals(FIELD__THEMA)) {
             setBetreff();
         }
@@ -4812,6 +4693,42 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                         + getCidsBean().getProperty(FIELD__TITEL).toString());
         } else {
             txtBetreff.setText("Der Betreff kann noch nicht ermittelt werden.");
+        }
+    }
+    
+    /**
+     * DOCUMENT ME!
+     */
+    private void handleAbschluss() {
+        if ((getCidsBean() != null)
+                    && (getCidsBean().getProperty(FIELD__ABSCHLUSS) != null)) {
+            if (getCidsBean().getProperty(FIELD__ABSCHLUSS).toString().equals(ABSCHLUSS_GEPLANT )){
+                txtGeplant.setVisible(true);
+                spJahr.setEnabled(true);
+                spQuartal.setEnabled(true);
+                if (getCidsBean().getProperty(FIELD__JAHR) == null){
+                    try {
+                    getCidsBean().setProperty(
+                        FIELD__JAHR,
+                        2025);
+                    } catch (Exception e) {
+                        LOG.error("Cannot set ende geplant", e);
+                    }
+                }
+                if (getCidsBean().getProperty(FIELD__QUARTAL) == null){
+                    try {
+                        getCidsBean().setProperty(
+                            FIELD__QUARTAL,
+                            1);
+                    } catch (Exception e) {
+                        LOG.error("Cannot set ende quartal", e);
+                    }
+                }
+            } else {
+                txtGeplant.setVisible(false);
+                spJahr.setEnabled(false);
+                spQuartal.setEnabled(false);
+            }
         }
     }
 
@@ -5088,6 +5005,32 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
                 LOG.warn("beschreibung not given.", ex);
                 save = false;
             }
+            
+             // Abschluss vorhanden wenn veroeffentlicht
+            try {
+                if (Objects.equals(getCidsBean().getProperty(FIELD__VEROEFFENTLICHT), true)) {
+                    if (getCidsBean().getProperty(FIELD__ABSCHLUSS) == null) {
+                        LOG.warn("No beschreibung specified. Skip persisting.");
+                        errorMessage.append(NbBundle.getMessage(VkVorhabenEditor.class, BUNDLE_NOABSCHLUSS));
+                        save = false;
+                    } else{
+                        //geplant: Quartal und Jahr
+                        if (getCidsBean().getProperty(FIELD__JAHR) == null) {
+                            LOG.warn("No jahr specified. Skip persisting.");
+                            errorMessage.append(NbBundle.getMessage(VkVorhabenEditor.class, BUNDLE_NOJAHR));
+                            save = false;
+                        }
+                        if (getCidsBean().getProperty(FIELD__QUARTAL) == null) {
+                            LOG.warn("No quartal specified. Skip persisting.");
+                            errorMessage.append(NbBundle.getMessage(VkVorhabenEditor.class, BUNDLE_NOQUARTAL));
+                            save = false;
+                        }
+                    }
+                }
+            } catch (final MissingResourceException ex) {
+                LOG.warn("abschluss not given.", ex);
+                save = false;
+            }
 
             // Text vorhanden wenn bb
             try {
@@ -5106,13 +5049,18 @@ public class VkVorhabenEditor extends DefaultCustomObjectEditor implements CidsB
             // Ende nicht vor angelegt
             if ((getCidsBean().getProperty(FIELD__ANGELEGT) != null)
                         && (getCidsBean().getProperty(FIELD__JAHR) != null)) {
-                final String jahrAngelegt = YEAR_FORMAT.format((Date)getCidsBean().getProperty(FIELD__ANGELEGT));
-                final String jahrGeplant = getCidsBean().getProperty(FIELD__JAHR).toString();
-                if (Integer.parseInt(jahrGeplant) < Integer.parseInt(jahrAngelegt)) {
-                    LOG.warn("Wrong enddatum specified. Skip persisting.");
-                    errorMessage.append(NbBundle.getMessage(VkVorhabenEditor.class, BUNDLE_PASTYEAR));
-                    save = false;
+                if (getCidsBean().getProperty(FIELD__ABSCHLUSS) != null) {
+                    if (getCidsBean().getProperty(FIELD__ABSCHLUSS).toString().equals(ABSCHLUSS_GEPLANT )) {
+                       final String jahrAngelegt = YEAR_FORMAT.format((Date)getCidsBean().getProperty(FIELD__ANGELEGT));
+                        final String jahrGeplant = getCidsBean().getProperty(FIELD__JAHR).toString();
+                        if (Integer.parseInt(jahrGeplant) < Integer.parseInt(jahrAngelegt)) {
+                            LOG.warn("Wrong enddatum specified. Skip persisting.");
+                            errorMessage.append(NbBundle.getMessage(VkVorhabenEditor.class, BUNDLE_PASTYEAR));
+                            save = false;
+                        }
+                    } 
                 }
+                
             }
 
             // georeferenz muss gefüllt sein
