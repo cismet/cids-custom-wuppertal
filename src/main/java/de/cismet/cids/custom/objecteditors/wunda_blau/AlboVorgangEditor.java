@@ -32,6 +32,7 @@ import org.jdesktop.swingx.autocomplete.AutoCompleteDecorator;
 import org.jfree.util.Log;
 
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.event.MouseEvent;
 
 import java.text.DecimalFormat;
@@ -1027,7 +1028,7 @@ public class AlboVorgangEditor extends javax.swing.JPanel implements CidsBeanRen
         jPanel5.setLayout(new java.awt.GridBagLayout());
 
         jScrollPane3.setName("jScrollPane3"); // NOI18N
-        jScrollPane3.setPreferredSize(new java.awt.Dimension(452, 45));
+        jScrollPane3.setPreferredSize(new java.awt.Dimension(452, 120));
 
         jXTable1.setModel(new VorgangFlaecheTableModel());
         jXTable1.setName("jXTable1"); // NOI18N
@@ -1043,6 +1044,7 @@ public class AlboVorgangEditor extends javax.swing.JPanel implements CidsBeanRen
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel5.add(jScrollPane3, gridBagConstraints);
 
@@ -1116,6 +1118,7 @@ public class AlboVorgangEditor extends javax.swing.JPanel implements CidsBeanRen
         jPanel10.setLayout(new java.awt.GridBagLayout());
 
         jScrollPane5.setName("jScrollPane5"); // NOI18N
+        jScrollPane5.setPreferredSize(new java.awt.Dimension(452, 120));
 
         jXTable2.setModel(new VorgangBearbeitungTableModel());
         jXTable2.setName("jXTable2"); // NOI18N
@@ -1528,10 +1531,27 @@ public class AlboVorgangEditor extends javax.swing.JPanel implements CidsBeanRen
         return panTitle;
     }
 
+    /**
+     * Fixiert die Höhe der übergebenen Komponenten auf ihre aktuelle bevorzugte Höhe (minimale Höhe = bevorzugte Höhe).
+     * Ist das Panel kleiner als die Summe der bevorzugten Größen, verwendet das GridBagLayout statt der bevorzugten die
+     * minimalen Größen. Bei ScrollPanes ist die minimale Höhe sehr klein, wodurch die Höhen beim Vergrößern bzw.
+     * Verkleinern des Editors springen würden.
+     *
+     * @param  components  DOCUMENT ME!
+     */
+    private static void fixHeight(final JComponent... components) {
+        for (final JComponent component : components) {
+            final Dimension preferredSize = component.getPreferredSize();
+            component.setPreferredSize(preferredSize);
+            component.setMinimumSize(new Dimension(component.getMinimumSize().width, preferredSize.height));
+        }
+    }
+
     @Override
     public void initWithConnectionContext(final ConnectionContext connectionContext) {
         this.connectionContext = connectionContext;
         initComponents();
+        fixHeight(jScrollPane1, jScrollPane2, jScrollPane3, jScrollPane4, jScrollPane5);
         RendererTools.makeReadOnly(jRadioButton1, !isEditable());
         if (isEditable()) {
             jXTable2.setDefaultEditor(Date.class, new DateCellEditor());
