@@ -2100,7 +2100,7 @@
                                 </Component>
                                 <Component class="javax.swing.JLabel" name="lblVorhandeneBebauung1">
                                   <Properties>
-                                    <Property name="text" type="java.lang.String" value="Bauordnungsrecht:"/>
+                                    <Property name="text" type="java.lang.String" value="Landschaftsschutz:"/>
                                     <Property name="name" type="java.lang.String" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
                                       <Connection code="PREFIX_LABEL + PotenzialflaecheReportServerAction.Property.BAUORDNUNGSRECHT_GENEHMIGUNG.toString() + &quot;;&quot; +PotenzialflaecheReportServerAction.Property.BAUORDNUNGSRECHT_BAULAST.name()" type="code"/>
                                     </Property>
@@ -4032,7 +4032,7 @@
                                 </Component>
                                 <Component class="javax.swing.JLabel" name="lblVerfuegbarkeit1">
                                   <Properties>
-                                    <Property name="text" type="java.lang.String" value="Verf&#xfc;gbarkeit:"/>
+                                    <Property name="text" type="java.lang.String" value="Verf&#xfc;gbarkeit/Realisierungshorizont:"/>
                                     <Property name="name" type="java.lang.String" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
                                       <Connection code="PREFIX_LABEL + PotenzialflaecheReportServerAction.Property.VERFUEGBBARKEIT.name()" type="code"/>
                                     </Property>
