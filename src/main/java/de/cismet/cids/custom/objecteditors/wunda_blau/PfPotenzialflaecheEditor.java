@@ -2383,7 +2383,7 @@ public class PfPotenzialflaecheEditor extends javax.swing.JPanel implements Cids
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 5, 0);
         panMessstellenausbauBody.add(filler31, gridBagConstraints);
 
-        org.openide.awt.Mnemonics.setLocalizedText(lblVorhandeneBebauung1, "Bauordnungsrecht:");
+        org.openide.awt.Mnemonics.setLocalizedText(lblVorhandeneBebauung1, "Landschaftsschutz:");
         lblVorhandeneBebauung1.setName(PREFIX_LABEL
                     + PotenzialflaecheReportServerAction.Property.BAUORDNUNGSRECHT_GENEHMIGUNG.toString() + ";"
                     + PotenzialflaecheReportServerAction.Property.BAUORDNUNGSRECHT_BAULAST.name());
@@ -3572,7 +3572,7 @@ public class PfPotenzialflaecheEditor extends javax.swing.JPanel implements Cids
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         panLageBody5.add(filler65, gridBagConstraints);
 
-        org.openide.awt.Mnemonics.setLocalizedText(lblVerfuegbarkeit1, "Verfügbarkeit:");
+        org.openide.awt.Mnemonics.setLocalizedText(lblVerfuegbarkeit1, "Verfügbarkeit/Realisierungshorizont:");
         lblVerfuegbarkeit1.setName(PREFIX_LABEL + PotenzialflaecheReportServerAction.Property.VERFUEGBBARKEIT.name());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
